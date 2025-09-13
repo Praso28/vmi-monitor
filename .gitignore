@@ -1,0 +1,22 @@
+# Git repository for VMI project setup
+/build/
+*.o
+*.so
+*.a
+vmi_monitor
+
+# IDE files
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.swp
+*~
+
+# VM disk images
+*.qcow2
+*.img
