@@ -14,6 +14,8 @@ set(SOURCE_FILES
     src/process_monitor.c
     src/syscall_monitor.c
     src/rootkit_detector.c
+    src/process_hollowing_detector.c
+    src/config.c
 )
 
 # Create executable
