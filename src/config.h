@@ -33,7 +33,7 @@ typedef struct {
     int strict_system_processes; // Apply stricter checks to system processes
     int enable_checksums;        // Enable memory checksumming
     
-} vmi_config_t;
+} vmi_monitor_config_t;
 
 // Logging levels
 typedef enum {
@@ -44,10 +44,11 @@ typedef enum {
 } log_level_t;
 
 // Global configuration
-extern vmi_config_t g_config;
+extern vmi_monitor_config_t g_config;
 extern FILE *g_log_file;
 
 // Function declarations
+void init_default_config(void);
 int load_config(const char *config_file);
 void save_default_config(const char *config_file);
 void init_logging(void);

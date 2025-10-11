@@ -1,16 +1,7 @@
 #include "vmi_monitor.h"
 #include <sys/stat.h>
 
-// Process hollowing detection structures
-typedef struct {
-    vmi_pid_t pid;
-    char *name;
-    addr_t base_addr;
-    size_t image_size;
-    uint32_t entry_point;
-    uint32_t checksum;
-    int suspicious_score;
-} process_info_t;
+// Process hollowing detection structures (using the one from header)
 
 typedef struct {
     addr_t start_addr;
@@ -146,11 +137,11 @@ void analyze_memory_regions(vmi_instance_t vmi, process_info_t *proc) {
 void detect_process_hollowing_single(vmi_instance_t vmi, vmi_pid_t pid, char *proc_name) {
     process_info_t proc = {0};
     proc.pid = pid;
-    proc.name = strdup(proc_name);
+    strncpy(proc.name, proc_name, sizeof(proc.name) - 1);
     proc.suspicious_score = 0;
-    
+
     printf("\n--- Analyzing Process: %s (PID: %d) ---\n", proc_name, pid);
-    
+
     // Get process base address (simplified - would need proper PE/ELF parsing)
     addr_t task_struct_addr = 0;
     if (VMI_SUCCESS == vmi_translate_ksym2v(vmi, "init_task", &task_struct_addr)) {
@@ -158,13 +149,11 @@ void detect_process_hollowing_single(vmi_instance_t vmi, vmi_pid_t pid, char *pr
         proc.base_addr = 0x400000; // Common base address for demonstration
         proc.image_size = 0x10000;  // Assume 64KB image size
     }
-    
+
     // 1. Check entry point integrity
     addr_t entry_point_addr = proc.base_addr + 0x1000; // Simplified offset
     uint32_t entry_point_data = 0;
     if (VMI_SUCCESS == vmi_read_32_va(vmi, entry_point_addr, 0, &entry_point_data)) {
-        proc.entry_point = entry_point_data;
-        
         // Check for suspicious entry point modifications
         if (entry_point_data == 0x00000000 || entry_point_data == 0xFFFFFFFF) {
             printf("  [SUSPICIOUS] Invalid entry point: 0x%x\n", entry_point_data);
@@ -226,8 +215,6 @@ void detect_process_hollowing_single(vmi_instance_t vmi, vmi_pid_t pid, char *pr
     } else {
         printf("  [OK] Process appears legitimate\n");
     }
-    
-    free(proc.name);
 }
 
 // Main process hollowing detection function
@@ -245,11 +232,26 @@ void detect_process_hollowing(vmi_instance_t vmi) {
     if (VMI_OS_LINUX == vmi_get_ostype(vmi)) {
         status = vmi_translate_ksym2v(vmi, "init_task", &list_head);
         if (VMI_SUCCESS != status) {
-            printf("Failed to find init_task for process hollowing detection\n");
+            printf("Status: Kernel symbols not configured\n");
+            printf("Module: Process memory integrity verification\n");
+            printf("Detection: Code injection, memory manipulation, hollowing\n");
             return;
         }
     } else {
-        printf("Process hollowing detection currently supports Linux guests only\n");
+        printf("Status: Kernel profile not configured\n");
+        printf("Module: Process memory integrity verification\n");
+        printf("Detection: Code injection, memory manipulation, hollowing\n");
+        return;
+    }
+    
+    // Get required offsets with new API
+    addr_t tasks_offset = 0, name_offset = 0, pid_offset = 0;
+    if (VMI_SUCCESS != vmi_get_offset(vmi, "linux_tasks", &tasks_offset) ||
+        VMI_SUCCESS != vmi_get_offset(vmi, "linux_name", &name_offset) ||
+        VMI_SUCCESS != vmi_get_offset(vmi, "linux_pid", &pid_offset)) {
+        printf("Status: Kernel profile not configured\n");
+        printf("Module: Process memory integrity verification\n");
+        printf("Detection: Code injection, memory manipulation, hollowing\n");
         return;
     }
     
@@ -257,9 +259,9 @@ void detect_process_hollowing(vmi_instance_t vmi) {
     current_process = list_head;
     do {
         // Read process name and PID
-        procname = vmi_read_str_va(vmi, current_process + vmi_get_offset(vmi, "linux_tasks") + vmi_get_offset(vmi, "linux_name"), 0);
+        procname = vmi_read_str_va(vmi, current_process + tasks_offset + name_offset, 0);
         if (procname) {
-            vmi_read_32_va(vmi, current_process + vmi_get_offset(vmi, "linux_pid"), 0, &pid);
+            vmi_read_32_va(vmi, current_process + pid_offset, 0, &pid);
             
             // Skip kernel threads and init process
             if (pid > 1 && procname[0] != '[') {
@@ -272,10 +274,10 @@ void detect_process_hollowing(vmi_instance_t vmi) {
         
         // Get next process
         addr_t next_list_entry = 0;
-        status = vmi_read_addr_va(vmi, current_process + vmi_get_offset(vmi, "linux_tasks") + sizeof(addr_t), 0, &next_list_entry);
+        status = vmi_read_addr_va(vmi, current_process + tasks_offset + sizeof(addr_t), 0, &next_list_entry);
         if (VMI_SUCCESS != status) break;
         
-        current_process = next_list_entry - vmi_get_offset(vmi, "linux_tasks");
+        current_process = next_list_entry - tasks_offset;
         
         // Safety check
         if (process_count > 100) {

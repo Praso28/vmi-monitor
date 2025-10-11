@@ -16,6 +16,7 @@ set(SOURCE_FILES
     src/rootkit_detector.c
     src/process_hollowing_detector.c
     src/config.c
+    src/kernel_symbols.c
 )
 
 # Create executable

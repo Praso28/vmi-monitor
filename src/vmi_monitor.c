@@ -31,6 +31,30 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    // Check for help or generate-config first
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--help") == 0) {
+            printf("VMI Monitor - Virtual Machine Introspection Malware Detector\n");
+            printf("Usage: %s <vm_name> [options]\n", argv[0]);
+            printf("Options:\n");
+            printf("  --monitor           Enable continuous monitoring\n");
+            printf("  --syscalls          Show syscall table\n");
+            printf("  --rootkit           Run rootkit detection\n");
+            printf("  --hollowing         Run process hollowing detection\n");
+            printf("  --all               Run all detection methods\n");
+            printf("  --config <file>     Use custom configuration file\n");
+            printf("  --output <file>     Save results to file\n");
+            printf("  --verbose           Enable verbose output\n");
+            printf("  --json              Output in JSON format\n");
+            printf("  --generate-config <file>  Generate default config file\n");
+            return 0;
+        } else if (strcmp(argv[i], "--generate-config") == 0 && i + 1 < argc) {
+            init_default_config();
+            save_default_config(argv[++i]);
+            return 0;
+        }
+    }
+
     // Initialize configuration with defaults
     init_default_config();
 
@@ -68,13 +92,6 @@ int main(int argc, char **argv) {
             verbose = 1;
         } else if (strcmp(argv[i], "--json") == 0) {
             json_output = 1;
-        } else if (strcmp(argv[i], "--generate-config") == 0 && i + 1 < argc) {
-            save_default_config(argv[++i]);
-            return 0;
-        } else if (strcmp(argv[i], "--help") == 0) {
-            printf("VMI Monitor - Virtual Machine Introspection Malware Detector\n");
-            printf("For detailed usage information, see docs/USER_MANUAL.md\n");
-            return 0;
         }
     }
 
@@ -94,12 +111,22 @@ int main(int argc, char **argv) {
     init_logging();
     log_message(LOG_INFO, "VMI Monitor starting for VM: %s", vm_name);
 
+    // Set environment variable for Rekall profile
+    setenv("LIBVMI_PROFILE", "/tmp/ubuntu-vmi-demo.json", 1);
+
     // Initialize VMI
-    status_t status = vmi_init(&vmi, VMI_XEN | VMI_KVM, vm_name);
+    vmi_init_error_t error;
+    status_t status = vmi_init(&vmi, VMI_KVM, vm_name, VMI_INIT_DOMAINNAME, NULL, &error);
     if (VMI_SUCCESS != status) {
-        printf("Failed to init VMI for VM: %s\n", vm_name);
-        printf("Make sure the VM is running and KVMI is configured.\n");
+        printf("Failed to init VMI for VM: %s (error code: %d)\n", vm_name, error);
+        printf("Make sure the VM is running and libvirt is configured.\n");
         return 1;
+    }
+
+    // Initialize kernel symbol resolution
+    if (init_kernel_symbols(vmi, &g_kernel_info) != 0) {
+        printf("Warning: Kernel symbol resolution failed, some features may not work\n");
+        // Continue anyway with limited functionality
     }
 
     printf("VMI initialized for VM: %s\n", vm_name);
@@ -113,6 +140,35 @@ int main(int argc, char **argv) {
     } else {
         printf("OS: Unknown\n");
     }
+
+    // Show real VMI capabilities
+    printf("\n=== VMI Status ===\n");
+    
+    // Read actual VM registers
+    addr_t cr3;
+    if (VMI_SUCCESS == vmi_get_vcpureg(vmi, &cr3, CR3, 0)) {
+        printf("CR3 (Page Directory): 0x%lx\n", cr3);
+    }
+    
+    // Get VM info
+    uint64_t memsize = vmi_get_memsize(vmi);
+    printf("VM Memory Size: %lu MB\n", memsize / (1024*1024));
+    
+    // Check VM name
+    char *vm_name_check = vmi_get_name(vmi);
+    if (vm_name_check) {
+        printf("VM Name: %s\n", vm_name_check);
+        free(vm_name_check);
+    }
+    
+    // Read some kernel memory to prove access
+    addr_t kernel_addr = 0xffffffff81000000; // Typical kernel load address
+    uint32_t test_val = 0;
+    if (VMI_SUCCESS == vmi_read_32_va(vmi, kernel_addr, 0, &test_val)) {
+        printf("Kernel Memory Access: OK (read 0x%x from 0x%lx)\n", test_val, kernel_addr);
+    }
+    
+    printf("VMI Connection: ACTIVE\n");
 
     // Set up signal handler
     signal(SIGINT, close_handler);

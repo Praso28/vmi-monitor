@@ -2,7 +2,7 @@
 #include <stdarg.h>
 
 // Global configuration instance
-vmi_config_t g_config;
+vmi_monitor_config_t g_config;
 FILE *g_log_file = NULL;
 
 // Initialize configuration with default values

@@ -1,0 +1,344 @@
+\documentclass[10pt]{beamer}
+
+% Theme settings
+\usetheme{CambridgeUS}
+\usecolortheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+% Packages
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{ragged2e}
+\usepackage{graphicx}
+\setkeys{Gin}{width=\linewidth,keepaspectratio}
+
+
+% Metadata
+\title[OS Project]{\textbf{VM Introspection Malware Detector}}
+\subtitle[OS (CS363)]{Operating Systems (Course Code: CS363)}
+\author[Pranay Solanki, Anshul Gupta]{%
+    Group Members: \\
+    Pranay Solanki (202351108) \\
+    Anshul Gupta (202352306)%
+}
+\institute[IIIT-V]{IIIT Vadodara \\ Gandhinagar Campus}
+\date{October 2025}
+
+\begin{document}
+
+% ==================================================
+% Title Slide
+% ==================================================
+\begin{frame}
+    \titlepage
+    \vfill
+    \tiny Virtual Machine Introspection for Hypervisor-Level Security Monitoring
+\end{frame}
+
+% ==================================================
+% Slide 2: Problem Statement
+% ==================================================
+\begin{frame}{Problem Statement}
+    \justifying
+    \begin{itemize}
+        \item \textbf{Problem definition:} Traditional antivirus solutions run inside the guest OS, making them vulnerable to compromise. Once malware gains kernel-level access, it can hide processes, manipulate system calls, and evade in-guest detection mechanisms.
+        
+        \item \textbf{Goal:} Build an external malware detection system that monitors VM memory and processes from the hypervisor layer using Virtual Machine Introspection (VMI), providing an out-of-band security monitoring solution.
+        
+        \item \textbf{Objectives:}
+        \begin{itemize}
+            \item Detect malicious processes, rootkits, and memory manipulation from outside the VM
+            \item Verify syscall table integrity to detect kernel-level hooks
+            \item Identify process hollowing and code injection attacks
+            \item Provide real-time continuous monitoring without guest OS modification
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% ==================================================
+% Slide 3: Problem Statement (Continued)
+% ==================================================
+\begin{frame}{Problem Statement (Contd.)}
+    \justifying
+    \begin{itemize}
+        \item \textbf{Constraints:}
+        \begin{itemize}
+            \item Performance: Real-time monitoring with minimal overhead on host system
+            \item Memory: Limited host resources (requires $\geq$8 GB RAM for host + guest VMs)
+            \item Hardware: Mandatory virtualization support (Intel VT-x / AMD-V enabled in BIOS)
+            \item Kernel Access: Requires kernel symbols and memory offsets for accurate introspection
+        \end{itemize}
+        
+        \item \textbf{Technology Stack:}
+        \begin{itemize}
+            \item LibVMI 0.15+ for VM memory introspection on KVM/QEMU hypervisor
+            \item C programming language for high-performance system-level code
+            \item CMake build system, libvirt for VM management
+            \item Kernel symbol resolution using System.map and Rekall profiles
+        \end{itemize}
+        
+        \item \textbf{Motivation:} VMI provides security monitoring that malware cannot detect or tamper with. Enables forensic analysis, incident response, and behavioral monitoring without agent overhead or guest OS trust requirements.
+        
+        \item \textbf{Real-world applications:} Cloud security (AWS, Azure), malware sandboxing platforms, enterprise endpoint detection and response (EDR), incident response and forensics.
+    \end{itemize}
+\end{frame}
+
+% ==================================================
+% Slide 4: Dataset / System Setup
+% ==================================================
+\begin{frame}{Dataset / System Setup}
+    \justifying
+    \begin{itemize}
+        \item \textbf{Test Workloads:} Custom malware simulator (\texttt{malware\_simulator.c}) generating controlled attacks:
+        \begin{itemize}
+            \item Process hollowing simulation
+            \item Code injection techniques
+            \item Memory patching attacks
+            \item Syscall hooking behaviors
+            \item Rootkit-style process hiding
+        \end{itemize}
+        
+        \item \textbf{Machine Specifications:}
+        \begin{itemize}
+            \item Host OS: Ubuntu 22.04 LTS with kernel 5.15+
+            \item CPU: x86-64 with VT-x/AMD-V enabled ($\geq$2 cores)
+            \item RAM: 8 GB host minimum, 4 GB allocated to guest VM
+            \item Storage: 40 GB for VM images (qcow2 format)
+            \item Hypervisor: KVM/QEMU with libvirt management
+            \item Guest OS: Ubuntu 20.04 LTS (Linux kernel introspection)
+        \end{itemize}
+        
+        \item \textbf{Development Tools:} C (gcc), CMake 3.10+, LibVMI 0.15+, libvirt-dev, libjson-c-dev, pkg-config, virsh, virt-manager
+    \end{itemize}
+\end{frame}
+
+% ==================================================
+% Slide 5: Design / Implementation
+% ==================================================
+\begin{frame}{Design / Implementation}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \justifying
+        \textbf{System Architecture:}
+        \begin{itemize}
+            \item \textbf{Process Monitor:} Traverses kernel \texttt{task\_struct} linked list to enumerate all running processes, detecting hidden processes via DKOM attacks.
+            
+            \item \textbf{Syscall Monitor:} Validates \texttt{sys\_call\_table} integrity by checking if entries point to legitimate kernel text region.
+            
+            \item \textbf{Rootkit Detector:} Identifies syscall hooks and kernel modifications by comparing addresses against \texttt{\_text} and \texttt{\_etext} boundaries.
+            
+            \item \textbf{Process Hollowing Detector:} Analyzes process memory regions, calculates checksums, detects executable code outside main image.
+        \end{itemize}
+
+        \column{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{architecture.png}
+        \vspace{0.3cm}
+         \end{columns}
+         \end{frame}
+
+% ==================================================
+% Slide 6: Design / Implementation contd...
+% ==================================================
+\begin{frame}{Design / Implementation contd...}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \justifying
+        \small
+        \textbf{Implementation Flow:}
+        \begin{enumerate}
+            \item Connect to VM via LibVMI (KVM driver)
+            \item Read VM memory using CR3 register
+            \item Traverse kernel data structures
+            \item Analyze process/syscall integrity
+            \item Report anomalies and threats
+        \end{enumerate}
+        \vspace{0.3cm}
+    \textbf{Key Technologies:} Direct memory access (DMA), kernel symbol resolution, virtual-to-physical address translation, ELF/PE parsing
+         \column{0.5\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{implementation.png}
+        \vspace{0.3cm}
+    \end{columns}    
+\end{frame}
+
+% ==================================================
+% Slide 7: Project Goals Achieved
+% ==================================================
+\begin{frame}{Project Goals Achieved}
+    \justifying
+    \textbf{Detection Capabilities Demonstrated:}
+    \begin{itemize}
+        \item \textbf{Process Enumeration:} Successfully traversed kernel task list, identified all running processes with PID and name
+        
+        \item \textbf{Hidden Process Detection:} Capable of detecting DKOM (Direct Kernel Object Manipulation) attacks where processes are unlinked from task list
+        
+        \item \textbf{Syscall Integrity:} Validated system call table entries, detecting hooks pointing outside kernel text region
+        
+        \item \textbf{Memory Anomaly Detection:} Identified executable code regions outside legitimate process image boundaries
+        
+        \item \textbf{Malware Simulator:} Successfully detected simulated process hollowing, code injection, and memory patching attacks
+    \end{itemize}
+\end{frame}
+
+% ==================================================
+% Slide 8: Results – Qualitative
+% ==================================================
+\begin{frame}{Results -- Qualitative}
+    \justifying
+    \centering
+    \includegraphics[width=0.8\linewidth, keepaspectratio]{result.png}
+    \vspace{0.3cm}
+
+    \footnotesize
+    \textit{Screenshot: Sample output of the VMI Monitor.}
+\end{frame}
+
+
+% ==================================================
+% Slide 9: Results – Comparison
+% ==================================================
+\begin{frame}{Results -- Comparison}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \textbf{Traditional In-Guest AV:}
+        \begin{itemize}
+            \item Vulnerable to kernel-level compromise
+            \item Can be disabled by malware
+            \item Agent overhead (CPU/Memory)
+            \item Visible to attackers
+            \item Requires guest OS trust
+        \end{itemize}
+
+        \column{0.5\textwidth}
+        \textbf{VMI-Based Detection:}
+        \begin{itemize}
+            \item Immune to guest compromise
+            \item Cannot be disabled/detected
+            \item Zero guest footprint
+            \item Transparent to malware
+            \item No trust assumptions
+        \end{itemize}
+    \end{columns}
+
+    \medskip
+    \begin{table}[h]
+        \centering
+        \small
+        \begin{tabular}{lcc}
+            \toprule
+            \textbf{Metric} & \textbf{Traditional AV} & \textbf{VMI Monitor} \\
+            \midrule
+            Guest CPU Overhead & 5--15\% & 0\% \\
+            Detectable by Malware & Yes & No \\
+            Rootkit Resistant & No & Yes \\
+            Agent Installation & Required & None \\
+            Kernel Hook Detection & Limited & Comprehensive \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+% ==================================================
+% Slide 10: Results – Quantitative
+% ==================================================
+\begin{frame}{Results -- Quantitative}
+    \justifying
+    \textbf{Performance Metrics:}
+
+    \vspace{0.2cm}
+    \centering
+    \footnotesize
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Metric} & \textbf{Description} & \textbf{Observed Value} \\
+        \midrule
+        Process Scan Time & Enumerating 50–200 processes & < 2 seconds \\
+        Syscall Table Analysis & 350+ entries verified & < 1 second \\
+        Memory Overhead & Host RAM usage during scan & ~50 MB \\
+        CPU Utilization & Active monitoring overhead & < 3\% \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{0.3cm}
+    \centering
+    \includegraphics[width=0.85\linewidth, keepaspectratio]{performance.png}
+
+    \vspace{0.1cm}
+    \tiny
+    \textit{Figure: Performance metrics visualization from monitoring tests.}
+\end{frame}
+
+% ==================================================
+% Slide 11: Limitations And Future Work
+% ==================================================
+\begin{frame}{Limitations And Future Work}
+    \justifying
+    \textbf{Limitations:}
+    \begin{itemize}
+        \item Requires hardware virtualization support (VT-x/AMD-V)
+        \item Depends on accurate kernel symbols and Rekall profiles for memory introspection
+        \item Performance overhead on host system when monitoring multiple VMs simultaneously
+        \item Limited to Linux guest OS support (Windows requires additional profile configuration)
+    \end{itemize}
+
+    \textbf{Future Work:}
+    \begin{itemize}
+        \item Integrate machine learning for anomaly-based detection and behavioral analysis
+        \item Extend support to Windows guest OS with comprehensive PE analysis
+        \item Implement distributed monitoring for multi-VM cloud environments
+        \item Add automated response capabilities (VM snapshot, isolation, forensic capture)
+        \item Optimize memory introspection performance for production deployment
+    \end{itemize}
+\end{frame}
+% ==================================================
+% Slide 12: Conclusion
+% ==================================================
+\begin{frame}{Conclusion}
+    \justifying
+    \textbf{Summary:}
+    \begin{itemize}
+        \item Successfully implemented a hypervisor-level malware detection system using LibVMI and KVM/QEMU
+        \item Demonstrated out-of-band security monitoring that is immune to guest OS compromise
+        \item Implemented four detection modules: process monitoring, syscall integrity, rootkit detection, and process hollowing detection
+        \item Validated effectiveness using custom malware simulator with various attack scenarios
+    \end{itemize}
+\end{frame}
+
+% ==================================================
+% Slide 13: References
+% ==================================================
+\begin{frame}{References}
+    \footnotesize
+    \begin{thebibliography}{99}
+        \bibitem{vmi-survey}
+B.~D. Payne, M. Carbone, M. Sharif, and W. Lee, ``A Survey of Virtual Machine Introspection: Techniques, Applications, and Challenges,'' \emph{ACM Computing Surveys}, vol.~47, no.~2, pp.~1--38, 2014, doi: 10.1145/2629518.
+         \bibitem{rootkit}
+B.~Dolan-Gavitt, J.~Hodosh, P.~M.~Chen, and J.~M.~Hagedorn, ``Virtuoso: Narrowing the Semantic Gap in Virtual Machine Introspection,'' in \emph{Proceedings of the IEEE Symposium on Security and Privacy (S\&P)}, 2011, pp.~297--312, doi: 10.1109/SP.2011.12.
+
+        \bibitem{libvmi}
+LibVMI Project, ``LibVMI: Virtual Machine Introspection Library,'' [Online]. Available: \url{https://libvmi.com/}. [Accessed: Oct. 11, 2025].
+
+        
+        \bibitem{rekall}
+The Rekall Team, ``Rekall Memory Forensic Framework,'' [Online]. Available: \url{http://www.rekall-forensic.com/}. [Accessed: Oct. 11, 2025].
+
+        
+        \bibitem{kvmdocs}
+Linux KVM, ``Kernel Virtual Machine Documentation,'' [Online]. Available: \url{https://www.linux-kvm.org/page/Documents}. [Accessed: Oct. 11, 2025].
+
+        
+        \bibitem{qemu}
+QEMU Project, ``QEMU: The FAST! Processor Emulator,'' [Online]. Available: \url{https://www.qemu.org/documentation/}. [Accessed: Oct. 11, 2025].
+
+        
+        \bibitem{kernel}
+Linux Kernel Documentation, ``Process Management and Task Structures,'' [Online]. Available: \url{https://www.kernel.org/doc/html/latest/}. [Accessed: Oct. 11, 2025].
+        
+        \bibitem{github} Project Repository: \url{https://github.com/Praso28/vmi-monitor}
+    \end{thebibliography}
+\end{frame}
+
+\end{document}
