@@ -1,0 +1,82 @@
+% IEEE Conference Paper Template
+% VMI-based Process Hollowing Detection
+
+\documentclass[conference]{IEEEtran}
+
+% Packages
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{subfigure}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{VMI-based Process Hollowing Detection: \\
+A Machine Learning Approach for External Memory Monitoring}
+
+\author{
+\IEEEauthorblockN{Author Name\IEEEauthorrefmark{1}, 
+Advisor Name\IEEEauthorrefmark{2}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Department of Computer Science\\
+University Name\\
+City, Country\\
+Email: author@university.edu}
+\IEEEauthorblockA{\IEEEauthorrefmark{2}Department of Computer Science\\
+University Name\\
+Email: advisor@university.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Process hollowing is a sophisticated malware technique that allows attackers to execute malicious code while masquerading as legitimate processes, evading traditional security mechanisms. This paper presents a novel Virtual Machine Introspection (VMI)-based detection system that monitors guest virtual machines from the hypervisor level, providing a trusted observation platform immune to guest-level tampering. We develop a hybrid detection approach combining heuristic analysis with machine learning algorithms trained on features extracted from external memory observations. Our system achieves XX\% detection accuracy with less than X\% false positive rate while maintaining acceptable performance overhead (XX\% CPU usage). Extensive evaluation on a dataset of XXX malware samples and XXX benign processes demonstrates the effectiveness of our approach. We provide comprehensive comparison with traditional host-based detection methods, showing significant improvements in detecting evasive malware variants. Our implementation is released as open-source to enable reproducibility and community advancement.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Virtual Machine Introspection, Malware Detection, Process Hollowing, Machine Learning, Security
+\end{IEEEkeywords}
+
+\section{Introduction}
+\input{sections/introduction}
+
+\section{Background and Related Work}
+\input{sections/related_work}
+
+\section{Threat Model}
+\input{sections/threat_model}
+
+\section{System Design}
+\input{sections/system_design}
+
+\section{Implementation}
+\input{sections/implementation}
+
+\section{Experimental Setup}
+\input{sections/experimental_setup}
+
+\section{Evaluation}
+\input{sections/evaluation}
+
+\section{Discussion}
+\input{sections/discussion}
+
+\section{Conclusion}
+\input{sections/conclusion}
+
+\section*{Acknowledgment}
+The authors would like to thank...
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

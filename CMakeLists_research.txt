@@ -1,0 +1,105 @@
+# VMI Monitor - Research-Grade CMakeLists.txt
+
+cmake_minimum_required(VERSION 3.15)
+project(vmi_monitor_research VERSION 2.0.0 LANGUAGES C)
+
+# C Standard
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# Build type
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+# Compiler flags
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra")
+set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -g -O0 -DDEBUG")
+set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3 -march=native")
+
+# Find required packages
+find_package(PkgConfig REQUIRED)
+
+# LibVMI
+pkg_check_modules(LIBVMI REQUIRED libvmi)
+
+# GLib
+pkg_check_modules(GLIB REQUIRED glib-2.0)
+
+# Include directories
+include_directories(
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/core
+    ${CMAKE_SOURCE_DIR}/src/features
+    ${CMAKE_SOURCE_DIR}/src/detection
+    ${LIBVMI_INCLUDE_DIRS}
+    ${GLIB_INCLUDE_DIRS}
+)
+
+# Link directories
+link_directories(
+    ${LIBVMI_LIBRARY_DIRS}
+    ${GLIB_LIBRARY_DIRS}
+)
+
+# Source files - Core VMI Engine
+set(CORE_SOURCES
+    src/core/vmi_engine.c
+)
+
+# Source files - Feature Extraction
+set(FEATURE_SOURCES
+    src/features/feature_extraction.c
+)
+
+# Source files - Detection
+set(DETECTION_SOURCES
+    src/detection/heuristic/heuristic_detector.c
+)
+
+# Main application source
+set(MAIN_SOURCE
+    src/vmi_monitor_main.c
+)
+
+# Create core library
+add_library(vmi_core STATIC ${CORE_SOURCES})
+target_link_libraries(vmi_core ${LIBVMI_LIBRARIES} ${GLIB_LIBRARIES})
+
+# Create features library
+add_library(vmi_features STATIC ${FEATURE_SOURCES})
+target_link_libraries(vmi_features vmi_core m)
+
+# Create detection library
+add_library(vmi_detection STATIC ${DETECTION_SOURCES})
+target_link_libraries(vmi_detection vmi_core vmi_features)
+
+# Main executable
+add_executable(vmi_monitor ${MAIN_SOURCE})
+target_link_libraries(vmi_monitor 
+    vmi_core 
+    vmi_features 
+    vmi_detection
+    ${LIBVMI_LIBRARIES}
+    ${GLIB_LIBRARIES}
+    m
+)
+
+# Install targets
+install(TARGETS vmi_monitor DESTINATION bin)
+install(FILES ${CMAKE_SOURCE_DIR}/examples/vmi_config_example.conf 
+        DESTINATION etc/vmi-monitor/)
+
+# Testing
+enable_testing()
+
+# Print configuration summary
+message(STATUS "=================================")
+message(STATUS "VMI Monitor Research Build")
+message(STATUS "=================================")
+message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
+message(STATUS "C Compiler: ${CMAKE_C_COMPILER}")
+message(STATUS "LibVMI found: ${LIBVMI_FOUND}")
+message(STATUS "LibVMI version: ${LIBVMI_VERSION}")
+message(STATUS "Install prefix: ${CMAKE_INSTALL_PREFIX}")
+message(STATUS "=================================")

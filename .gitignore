@@ -20,3 +20,45 @@ Thumbs.db
 # VM disk images
 *.qcow2
 *.img
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# ML models and synthetic data (will be generated on Ubuntu)
+ml/models/*.pkl
+ml/models/*.json
+dataset/synthetic_data.csv
+dataset/malware_samples/
+dataset/real_*.csv
+
+# Generated figures (will be created from real experiments)
+paper/figures/*.png
+paper/figures/*.pdf
+paper/figures/*.eps
+
+# LaTeX temporary files
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+texput.log
+
+# Logs
+*.log
+vmi_monitor.log
+
+# Compiled binaries
+build/
+vmi_monitor
+*.exe

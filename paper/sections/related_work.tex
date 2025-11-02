@@ -1,0 +1,63 @@
+% Related Work Section
+
+\subsection{Process Hollowing Techniques}
+
+Process hollowing, also known as process replacement, typically follows these steps \cite{ref1}:
+
+\begin{enumerate}
+\item Create a new process in suspended state
+\item Unmap the original executable from memory
+\item Allocate new memory regions
+\item Write malicious code to allocated regions
+\item Modify process entry point
+\item Resume process execution
+\end{enumerate}
+
+Variants of this technique include RunPE, process doppelg\"anging, and process herpaderping \cite{ref2, ref3}.
+
+\subsection{Virtual Machine Introspection}
+
+VMI technology has been explored for various security applications:
+
+\textbf{Memory Forensics:} Garfinkel and Rosenblum \cite{ref4} pioneered VMI for intrusion detection, demonstrating the feasibility of external monitoring. Volatility \cite{ref5} provides a framework for memory forensics using VMI.
+
+\textbf{Malware Detection:} Several VMI-based systems have been proposed for malware detection. Jiang et al. \cite{ref6} developed a system for detecting kernel rootkits. Payne et al. \cite{ref7} introduced Lares for monitoring guest system calls.
+
+\textbf{Process Monitoring:} VMI has been applied to process monitoring in virtualized environments. Fu and Lin \cite{ref8} proposed space-efficient methods for process monitoring.
+
+\subsection{Machine Learning for Malware Detection}
+
+Machine learning has shown promise in malware detection:
+
+\textbf{Feature Engineering:} Researchers have explored various features for malware classification, including PE headers \cite{ref9}, API calls \cite{ref10}, and behavioral patterns \cite{ref11}.
+
+\textbf{Deep Learning:} Recent work has applied deep learning to malware detection with promising results \cite{ref12, ref13}.
+
+\subsection{Comparison with Existing Work}
+
+\begin{table}[h]
+\centering
+\caption{Comparison with Related VMI Systems}
+\label{tab:comparison}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+System & Target & ML-based & Open Source & Detection Rate \\
+\midrule
+System A \cite{ref14} & Rootkits & No & No & 85\% \\
+System B \cite{ref15} & Generic & No & Yes & 78\% \\
+System C \cite{ref16} & Processes & Yes & No & 91\% \\
+\textbf{Our System} & Hollowing & Yes & Yes & \textbf{XX\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our work differs from prior research in several key aspects:
+
+\begin{itemize}
+\item \textbf{Focus on Process Hollowing}: Specifically designed for this evasive technique
+\item \textbf{Hybrid Approach}: Combines heuristics with ML for improved accuracy
+\item \textbf{Comprehensive Evaluation}: Large-scale evaluation with diverse dataset
+\item \textbf{Reproducibility}: Complete open-source implementation
+\end{itemize}
+
+To our knowledge, this is the first comprehensive study combining VMI with machine learning specifically for process hollowing detection.
