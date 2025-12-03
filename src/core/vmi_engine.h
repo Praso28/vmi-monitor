@@ -155,14 +155,14 @@ bool vmi_is_kernel_address(vmi_context_t *ctx, addr_t vaddr);
  * @param ctx VMI context
  * @return true on success
  */
-bool vmi_pause_vm(vmi_context_t *ctx);
+bool vmi_engine_pause_vm(vmi_context_t *ctx);
 
 /**
  * Resume VM execution
  * @param ctx VMI context
  * @return true on success
  */
-bool vmi_resume_vm(vmi_context_t *ctx);
+bool vmi_engine_resume_vm(vmi_context_t *ctx);
 
 /**
  * Print VMI engine statistics

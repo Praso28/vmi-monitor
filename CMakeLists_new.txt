@@ -1,0 +1,64 @@
+cmake_minimum_required(VERSION 3.10)
+project(vmi_monitor VERSION 2.0.0 LANGUAGES C)
+
+# C Standard
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# Build type
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+# Compiler flags
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra")
+set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -g -O0 -DDEBUG")
+set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3 -march=native")
+
+# Find LibVMI package
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBVMI REQUIRED libvmi)
+pkg_check_modules(GLIB REQUIRED glib-2.0)
+
+# Add include directories
+include_directories(
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/core
+    ${CMAKE_SOURCE_DIR}/src/features
+    ${LIBVMI_INCLUDE_DIRS}
+    ${GLIB_INCLUDE_DIRS}
+)
+
+# Link directories
+link_directories(
+    ${LIBVMI_LIBRARY_DIRS}
+    ${GLIB_LIBRARY_DIRS}
+)
+
+# Set source files - Research-grade version with new modules
+set(SOURCE_FILES
+    src/vmi_monitor_main.c
+    src/core/vmi_engine.c
+    src/features/feature_extraction.c
+    src/vmi_monitor.c
+    src/process_monitor.c
+    src/syscall_monitor.c
+    src/rootkit_detector.c
+    src/process_hollowing_detector.c
+    src/config.c
+    src/kernel_symbols.c
+    src/output_formatter.c
+)
+
+# Create executable
+add_executable(vmi_monitor ${SOURCE_FILES})
+
+# Link libraries
+target_link_libraries(vmi_monitor 
+    ${LIBVMI_LIBRARIES}
+    ${GLIB_LIBRARIES}
+    m  # Math library for entropy calculations
+)
+
+# Install target
+install(TARGETS vmi_monitor DESTINATION bin)

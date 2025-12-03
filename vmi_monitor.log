@@ -8,3 +8,11 @@
 [2025-10-11 18:32:26] [INFO] Single scan mode started
 [2025-10-11 18:32:26] [INFO] Single scan completed
 [2025-10-11 18:32:26] [INFO] VMI Monitor stopped
+[2025-11-02 21:10:51] [INFO] VMI Monitor started
+[2025-11-02 21:10:51] [INFO] VMI Monitor starting for VM: ubuntu-vmi-demo
+[2025-11-02 21:45:07] [INFO] VMI Monitor started
+[2025-11-02 21:45:07] [INFO] VMI Monitor starting for VM: ubuntu-vmi-demo
+[2025-11-02 21:59:42] [INFO] VMI Monitor started
+[2025-11-02 21:59:42] [INFO] VMI Monitor starting for VM: ubuntu-vmi-demo
+[2025-11-02 21:59:52] [INFO] VMI Monitor started
+[2025-11-02 21:59:52] [INFO] VMI Monitor starting for VM: ubuntu-vmi-demo

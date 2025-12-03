@@ -326,7 +326,7 @@ bool vmi_is_kernel_address(vmi_context_t *ctx, addr_t vaddr) {
 /**
  * Pause VM
  */
-bool vmi_pause_vm(vmi_context_t *ctx) {
+bool vmi_engine_pause_vm(vmi_context_t *ctx) {
     if (!ctx || !ctx->initialized) {
         return false;
     }
@@ -337,7 +337,7 @@ bool vmi_pause_vm(vmi_context_t *ctx) {
 /**
  * Resume VM
  */
-bool vmi_resume_vm(vmi_context_t *ctx) {
+bool vmi_engine_resume_vm(vmi_context_t *ctx) {
     if (!ctx || !ctx->initialized) {
         return false;
     }

@@ -1,0 +1,44 @@
+{
+  "dataset": "dataset/synthetic_data.csv",
+  "num_features": 46,
+  "train_samples": 1050,
+  "test_samples": 450,
+  "models": {
+    "Random Forest": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "auc": 1.0,
+      "cv_mean": 1.0,
+      "cv_std": 0.0
+    },
+    "SVM": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "auc": 1.0,
+      "cv_mean": 1.0,
+      "cv_std": 0.0
+    },
+    "Neural Network": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "auc": 1.0,
+      "cv_mean": 1.0,
+      "cv_std": 0.0
+    },
+    "Gradient Boosting": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "auc": 1.0,
+      "cv_mean": 1.0,
+      "cv_std": 0.0
+    }
+  }
+}
