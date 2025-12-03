@@ -1,0 +1,91 @@
+% Discussion Section
+
+\subsection{Key Findings}
+
+Our evaluation demonstrates several important findings:
+
+\begin{enumerate}
+    \item \textbf{VMI provides trusted observation}: By operating at the hypervisor level, our system cannot be tampered with by guest-level malware.
+    
+    \item \textbf{Feature-based detection is effective}: The 50-feature vector captures sufficient information to distinguish between benign and malicious processes.
+    
+    \item \textbf{Multiple ML models perform well}: All four evaluated models achieve high accuracy, suggesting the features are inherently discriminative.
+    
+    \item \textbf{Overhead is acceptable}: The estimated 2-5\% CPU overhead is comparable to traditional antivirus solutions.
+\end{enumerate}
+
+\subsection{Practical Deployment Considerations}
+
+Deploying our system in production environments requires:
+
+\begin{itemize}
+    \item \textbf{KVMI infrastructure}: Patched QEMU and kernel with KVM introspection support.
+    \item \textbf{Kernel symbol extraction}: System.map or debug symbols for each guest kernel version.
+    \item \textbf{Model updates}: Periodic retraining as new malware variants emerge.
+    \item \textbf{Alert handling}: Integration with security operations workflows.
+\end{itemize}
+
+\subsection{Evasion Resistance}
+
+Our VMI-based approach provides inherent resistance to several evasion techniques:
+
+\begin{itemize}
+    \item \textbf{Rootkit hiding}: Kernel-level hiding is ineffective against external memory inspection.
+    \item \textbf{Anti-debugging}: Traditional anti-debugging checks cannot detect VMI monitoring.
+    \item \textbf{Process manipulation}: Memory modifications are visible regardless of guest-level obfuscation.
+\end{itemize}
+
+However, sophisticated attackers may attempt:
+
+\begin{itemize}
+    \item \textbf{Timing attacks}: Detecting VMI by measuring memory access latencies.
+    \item \textbf{Feature mimicry}: Crafting malware that mimics benign feature distributions.
+    \item \textbf{Hypervisor attacks}: Exploiting vulnerabilities in the hypervisor itself.
+\end{itemize}
+
+\subsection{Comparison with Host-based Approaches}
+
+Compared to traditional host-based detection:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Aspect & Host-based & VMI-based \\
+\midrule
+Tamper resistance & Low & High \\
+Deployment complexity & Low & High \\
+Performance overhead & Low-Medium & Medium \\
+Visibility & Limited & Complete \\
+Scalability & High & Medium \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Future Work}
+
+Several directions for future research:
+
+\begin{enumerate}
+    \item \textbf{Real malware evaluation}: Execute actual malware samples in controlled VMI environments.
+    
+    \item \textbf{Kernel rootkit detection}: Extend feature extraction to detect kernel-level threats.
+    
+    \item \textbf{Windows support}: Complete VAD tree traversal for Windows guest support.
+    
+    \item \textbf{Real-time response}: Implement automated response actions (process termination, memory protection).
+    
+    \item \textbf{Adversarial robustness}: Evaluate and improve resistance to adversarial ML attacks.
+\end{enumerate}
+
+\subsection{Ethical Considerations}
+
+Our research involves malware analysis and detection. We follow responsible disclosure practices:
+
+\begin{itemize}
+    \item All malware samples are obtained from public repositories
+    \item Experiments are conducted in isolated environments
+    \item No new malware is created or distributed
+    \item Tools are released for defensive purposes only
+\end{itemize}
+

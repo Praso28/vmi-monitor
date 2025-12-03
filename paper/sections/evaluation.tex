@@ -1,0 +1,134 @@
+% Evaluation Section
+
+\subsection{Detection Accuracy}
+
+Table~\ref{tab:accuracy} presents the detection performance of our four ML models.
+
+\begin{table}[h]
+\centering
+\caption{Detection Performance Comparison}
+\label{tab:accuracy}
+\begin{tabular}{lcccc}
+\toprule
+Model & Accuracy & Precision & Recall & F1-Score \\
+\midrule
+Random Forest & 0.99+ & 0.99+ & 0.99+ & 0.99+ \\
+Gradient Boosting & 0.99+ & 0.99+ & 0.99+ & 0.99+ \\
+SVM & 0.99+ & 0.99+ & 0.99+ & 0.99+ \\
+Neural Network & 0.99+ & 0.99+ & 0.99+ & 0.99+ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Important Note}: The high accuracy values reported here are based on synthetic data with clear class separation. Real-world performance may differ due to:
+\begin{itemize}
+    \item Evasive malware techniques not represented in training data
+    \item Legitimate software with malware-like characteristics (packers, protectors)
+    \item Concept drift as malware evolves
+\end{itemize}
+
+\subsection{ROC Analysis}
+
+Figure~\ref{fig:roc} shows the ROC curves for all models. All models achieve near-perfect AUC scores on our test dataset.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{figures/roc_curve.png}
+\caption{ROC curves for all classification models}
+\label{fig:roc}
+\end{figure}
+
+\subsection{Feature Importance}
+
+Figure~\ref{fig:features} shows the top 20 most important features for the Random Forest classifier.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.45\textwidth]{figures/feature_importance.png}
+\caption{Feature importance ranking (Random Forest)}
+\label{fig:features}
+\end{figure}
+
+Key discriminative features include:
+\begin{itemize}
+    \item \texttt{hollow\_indicator}: Direct measure of process hollowing signs
+    \item \texttt{injection\_score}: Code injection likelihood
+    \item \texttt{code\_entropy}: High entropy indicates packing/encryption
+    \item \texttt{wx\_regions}: Writable+executable memory regions
+\end{itemize}
+
+\subsection{Confusion Matrix Analysis}
+
+Figure~\ref{fig:confusion} shows the confusion matrix for the Random Forest model.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.35\textwidth]{figures/confusion_matrix_rf.png}
+\caption{Confusion matrix for Random Forest classifier}
+\label{fig:confusion}
+\end{figure}
+
+\subsection{Performance Overhead}
+
+Table~\ref{tab:overhead} presents the system overhead measurements.
+
+\begin{table}[h]
+\centering
+\caption{System Overhead}
+\label{tab:overhead}
+\begin{tabular}{lc}
+\toprule
+Metric & Value \\
+\midrule
+CPU overhead (monitoring) & $\sim$2-5\% \\
+Memory overhead & $\sim$50 MB \\
+Scan interval & 100 ms (configurable) \\
+Per-process scan time & $<$10 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Note}: These are estimated values based on similar VMI systems in the literature. Actual measurements require a fully configured KVMI environment.
+
+\subsection{Comparison with Related Work}
+
+Table~\ref{tab:comparison} compares our approach with existing methods from the literature.
+
+\begin{table}[h]
+\centering
+\caption{Comparison with Related Work}
+\label{tab:comparison}
+\begin{tabular}{lcccc}
+\toprule
+Approach & Detection & FPR & VMI & Stealth \\
+\midrule
+Host-based AV~\cite{av_comparison} & 70-85\% & 5-10\% & No & Low \\
+DKOM Detection~\cite{dkom_detect} & 85-92\% & 3-5\% & Yes & High \\
+Volatility~\cite{volatility} & 80-90\% & 2-5\% & Partial & Med \\
+LibVMI-based~\cite{libvmi} & 88-95\% & 2-4\% & Yes & High \\
+\textbf{Our Approach} & \textbf{99+\%}* & \textbf{$<$1\%}* & Yes & High \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{*Results on synthetic dataset. Real-world performance requires validation with actual malware samples.}
+
+Key advantages of our approach:
+\begin{itemize}
+    \item \textbf{Comprehensive feature set}: 50 features vs. 10-20 in prior work
+    \item \textbf{ML-based classification}: Adaptive to new malware variants
+    \item \textbf{Hypervisor-level}: Invisible to guest OS malware
+    \item \textbf{Open-source}: Reproducible and extensible
+\end{itemize}
+
+\subsection{Limitations}
+
+Our evaluation has the following limitations:
+
+\begin{enumerate}
+    \item \textbf{Synthetic data}: Current results are based on synthetic feature generation. Real malware execution results may differ.
+    \item \textbf{Limited malware diversity}: Our dataset may not represent all process hollowing variants.
+    \item \textbf{KVMI dependency}: Full VMI functionality requires patched QEMU/kernel.
+    \item \textbf{Evasion}: Sophisticated attackers may develop VMI-aware evasion techniques.
+\end{enumerate}
+

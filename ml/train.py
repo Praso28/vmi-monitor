@@ -74,8 +74,8 @@ class MLPipeline:
                 raise ValueError("Dataset must have 'is_malicious' or 'label' column")
             
             # Drop non-feature columns
-            feature_cols = [col for col in df.columns 
-                          if col not in ['pid', 'process_name', 'is_malicious', 'label', 'timestamp', 'process_age_seconds']]
+            feature_cols = [col for col in df.columns
+                          if col not in ['pid', 'process_name', 'is_malicious', 'label', 'timestamp', 'process_age_seconds', 'name', 'hash', 'path']]
             
             self.feature_names = feature_cols
             X = df[feature_cols].values
@@ -222,19 +222,22 @@ class MLPipeline:
     def evaluate_all_models(self):
         """Evaluate all trained models"""
         results = {}
-        
+
         for model_name in self.models:
             results[model_name] = self.evaluate_model(model_name)
-        
+
+        # Store results for later use
+        self.results = results
+
         # Find best model
         best_f1 = 0
         for model_name, metrics in results.items():
             if metrics and metrics['f1_score'] > best_f1:
                 best_f1 = metrics['f1_score']
                 self.best_model = model_name
-        
+
         logger.info(f"\nBest model: {self.best_model} (F1={best_f1:.4f})")
-        
+
         return results
     
     def plot_confusion_matrix(self, model_name, save_path=None):
@@ -330,13 +333,22 @@ class MLPipeline:
         joblib.dump(self.scaler, scaler_path)
         logger.info(f"Saved scaler to {scaler_path}")
         
-        # Save metadata
+        # Save metadata with model metrics
         metadata = {
             'feature_names': self.feature_names,
             'best_model': self.best_model,
-            'num_features': len(self.feature_names)
+            'num_features': len(self.feature_names),
+            'total_samples': len(self.X_train) + len(self.X_test),
+            'train_samples': len(self.X_train),
+            'test_samples': len(self.X_test),
+            'models': {}
         }
-        
+
+        # Add metrics for each model
+        for name, model in self.models.items():
+            if hasattr(self, 'results') and name in self.results:
+                metadata['models'][name] = self.results[name]
+
         metadata_path = self.model_dir / "metadata.json"
         with open(metadata_path, 'w') as f:
             json.dump(metadata, f, indent=2)

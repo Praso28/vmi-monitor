@@ -16,7 +16,8 @@ static rootkit_signature_t known_rootkits[] = {
 };
 
 // Check for kernel module hooks
-int detect_module_hooks(vmi_instance_t vmi, kernel_info_t *kinfo) {
+int detect_module_hooks(vmi_instance_t vmi __attribute__((unused)),
+                        kernel_info_t *kinfo __attribute__((unused))) {
     printf("Scanning for kernel module hooks...\n");
 
     // This would involve scanning loaded kernel modules and checking for hooks

@@ -54,28 +54,12 @@ int load_system_map(const char *system_map_path, kernel_info_t *kinfo) {
 }
 
 // Try to discover task_struct offsets dynamically
-int discover_task_struct_offsets(vmi_instance_t vmi, kernel_info_t *kinfo) {
+int discover_task_struct_offsets(vmi_instance_t vmi __attribute__((unused)),
+                                 kernel_info_t *kinfo) {
     printf("Attempting dynamic offset discovery for guest kernel...\n");
 
-    // Known offsets for different kernel versions
-    struct kernel_offsets {
-        const char* version_pattern;
-        size_t tasks_offset;
-        size_t pid_offset;
-        size_t name_offset;
-        size_t mm_offset;
-    } known_offsets[] = {
-        // Ubuntu 20.04 (5.4.x kernels)
-        {"5.4", 0x298, 0x4c8, 0x640, 0x350},
-        // Ubuntu 18.04 (4.15.x kernels)
-        {"4.15", 0x268, 0x498, 0x610, 0x320},
-        // Recent kernels (6.x)
-        {"6.", 0x2e8, 0x4d0, 0x650, 0x350},
-        // Fallback
-        {"", 0x298, 0x4c8, 0x640, 0x350}
-    };
-
     // For now, use Ubuntu 20.04 offsets since we detected 5.4.0-216-generic
+    // Future: Use vmi to read kernel version and select appropriate offsets
     printf("Detected guest kernel pattern: 5.4.x - using Ubuntu 20.04 offsets\n");
     kinfo->tasks_offset = 0x298;   // tasks list_head offset in task_struct
     kinfo->pid_offset = 0x4c8;     // pid_t pid offset
@@ -212,15 +196,16 @@ int get_process_info(vmi_instance_t vmi, addr_t task_struct_addr, kernel_info_t 
 }
 
 // Check if a process is hidden (not in task list but exists in memory)
-int is_process_hidden(vmi_instance_t vmi, vmi_pid_t pid, process_info_t *visible_processes, int visible_count) {
+int is_process_hidden(vmi_instance_t vmi __attribute__((unused)),
+                      vmi_pid_t pid, process_info_t *visible_processes, int visible_count) {
     // This is a simplified check - in a real implementation, you would
     // scan memory for task_struct patterns or use other techniques
-    
+
     for (int i = 0; i < visible_count; i++) {
         if (visible_processes[i].pid == pid) {
             return 0;  // Process is visible
         }
     }
-    
+
     return 1;  // Process might be hidden
 }

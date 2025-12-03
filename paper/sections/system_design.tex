@@ -1,0 +1,92 @@
+% System Design Section
+
+\subsection{Architecture Overview}
+
+Our system consists of three main components operating at the hypervisor level:
+
+\begin{enumerate}
+    \item \textbf{VMI Engine}: Interfaces with LibVMI to read guest memory and translate virtual addresses.
+    \item \textbf{Feature Extractor}: Extracts 50 features from process memory and behavior.
+    \item \textbf{ML Classifier}: Classifies processes as benign or malicious using trained models.
+\end{enumerate}
+
+Figure~\ref{fig:architecture} illustrates the system architecture.
+
+\subsection{VMI Engine}
+
+The VMI engine provides the foundation for external memory monitoring:
+
+\begin{itemize}
+    \item \textbf{Process enumeration}: Walks the kernel's task list to enumerate all running processes.
+    \item \textbf{Memory access}: Reads process memory regions without guest cooperation.
+    \item \textbf{Address translation}: Converts guest virtual addresses to physical addresses using page table walking.
+\end{itemize}
+
+We use LibVMI 0.15+ with KVM introspection support. The engine handles both Linux (task\_struct traversal) and Windows (EPROCESS traversal) guests.
+
+\subsection{Feature Extraction}
+
+We extract 50 features organized into four categories:
+
+\subsubsection{Memory Features (15 features)}
+\begin{itemize}
+    \item Number of memory regions, executable regions, W+X regions
+    \item Total memory size, image size
+    \item Presence of executable heap, stack, anonymous regions
+\end{itemize}
+
+\subsubsection{Structural Features (15 features)}
+\begin{itemize}
+    \item File type (PE/ELF), section count, entry point validity
+    \item Import/export counts, TLS presence
+    \item Header entropy, debug information presence
+\end{itemize}
+
+\subsubsection{Statistical Features (10 features)}
+\begin{itemize}
+    \item Code entropy (Shannon entropy of code sections)
+    \item Suspicious pattern detection (NOP sleds, shellcode signatures)
+    \item Packer detection indicators
+\end{itemize}
+
+\subsubsection{Behavioral Features (10 features)}
+\begin{itemize}
+    \item Thread count, handle count
+    \item Parent process relationship anomalies
+    \item Process hollowing indicators (memory/disk mismatch)
+    \item Code injection score
+\end{itemize}
+
+\subsection{Machine Learning Pipeline}
+
+We evaluate four classification algorithms:
+
+\begin{enumerate}
+    \item \textbf{Random Forest}: Ensemble of 100 decision trees with max depth 10.
+    \item \textbf{Gradient Boosting}: 100 estimators with learning rate 0.1.
+    \item \textbf{Support Vector Machine}: RBF kernel with probability estimates.
+    \item \textbf{Neural Network}: Two hidden layers (100, 50 neurons) with early stopping.
+\end{enumerate}
+
+All models use 5-fold cross-validation during training and are evaluated on a held-out 30\% test set.
+
+\subsection{Detection Algorithm}
+
+Algorithm~\ref{alg:detection} describes our detection process:
+
+\begin{algorithm}
+\caption{Process Hollowing Detection}
+\label{alg:detection}
+\begin{algorithmic}[1]
+\STATE Initialize VMI connection to target VM
+\FOR{each process $p$ in guest}
+    \STATE $regions \leftarrow$ enumerate\_memory\_regions($p$)
+    \STATE $features \leftarrow$ extract\_features($p$, $regions$)
+    \STATE $score \leftarrow$ classifier.predict\_proba($features$)
+    \IF{$score > threshold$}
+        \STATE alert(``Suspicious process detected'', $p$)
+    \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+

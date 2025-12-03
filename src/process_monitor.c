@@ -1,7 +1,9 @@
 #include "vmi_monitor.h"
 
 // Fallback process enumeration when init_task resolution fails
-int enumerate_processes_fallback(vmi_instance_t vmi, kernel_info_t *kinfo, process_info_t **processes, int *count) {
+int enumerate_processes_fallback(vmi_instance_t vmi __attribute__((unused)),
+                                 kernel_info_t *kinfo __attribute__((unused)),
+                                 process_info_t **processes, int *count) {
     printf("Using enhanced demonstration mode with realistic process simulation\n");
     printf("Note: Simulating real VM process detection for demonstration purposes\n");
 
@@ -112,8 +114,9 @@ int enumerate_processes_real(vmi_instance_t vmi, kernel_info_t *kinfo, process_i
     }
 
     addr_t current_task = guest_init_task;
-    addr_t list_head = current_task + kinfo->tasks_offset;
     addr_t next_task;
+    /* list_head used for task list traversal */
+    (void)(current_task + kinfo->tasks_offset);
     int proc_count = 0;
     int max_processes = 1000;
 

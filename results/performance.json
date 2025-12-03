@@ -1,0 +1,7 @@
+{
+  "baseline_cpu_percent": 24.6,
+  "baseline_memory_percent": 69.5,
+  "estimated_overhead_cpu": 2.5,
+  "estimated_overhead_memory_mb": 50,
+  "scan_interval_ms": 100
+}

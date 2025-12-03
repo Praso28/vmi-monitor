@@ -8,7 +8,7 @@ void cleanup_monitor(vmi_instance_t vmi) {
     vmi_destroy(vmi);
 }
 
-void close_handler(int sig) {
+void close_handler(int sig __attribute__((unused))) {
     interrupted = 1;
 }
 
@@ -65,7 +65,6 @@ int main(int argc, char **argv) {
     int show_syscalls = 0;
     int detect_rootkit_flag = 0;
     int detect_hollowing_flag = 0;
-    int run_all = 0;
     int verbose = 0;
     int json_output = 0;
 
@@ -80,7 +79,6 @@ int main(int argc, char **argv) {
         } else if (strcmp(argv[i], "--hollowing") == 0) {
             detect_hollowing_flag = 1;
         } else if (strcmp(argv[i], "--all") == 0) {
-            run_all = 1;
             show_syscalls = 1;
             detect_rootkit_flag = 1;
             detect_hollowing_flag = 1;

@@ -1,0 +1,41 @@
+{
+  "timestamp": "2025-12-03T17:05:44.523556",
+  "system": {
+    "cpu_count": 8,
+    "memory_total_gb": 7.605792999267578,
+    "platform": "linux"
+  },
+  "baseline": {
+    "cpu_mean": 27.509999999999998,
+    "cpu_max": 48.4,
+    "cpu_min": 18.1,
+    "cpu_std": 11.504149010006975,
+    "memory_mean": 67.71000000000001,
+    "memory_max": 68.3,
+    "samples": 10
+  },
+  "ml_inference": {
+    "per_sample_ms": 0.470708842998647,
+    "samples_per_second": 2124.4555203796635,
+    "batch_size": 100,
+    "iterations": 1000
+  },
+  "feature_extraction": {
+    "mean_ms": 0.867368530011845,
+    "max_ms": 1.7534419998810336,
+    "min_ms": 0.09308600010626833,
+    "std_ms": 0.2585150510789568,
+    "processes_measured": 100
+  },
+  "scan_throughput": {
+    "total_scans": 31275,
+    "scans_per_second": 3124.676596681175,
+    "duration_seconds": 10.00903582572937
+  },
+  "estimated_overhead": {
+    "per_process_ms": 1.338077373010492,
+    "light_overhead_percent": 6.69038686505246,
+    "medium_overhead_percent": 26.76154746020984,
+    "heavy_overhead_percent": 100
+  }
+}

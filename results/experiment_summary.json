@@ -1,0 +1,45 @@
+{
+  "dataset": {
+    "total_samples": 750,
+    "benign_samples": "N/A",
+    "malware_samples": "N/A",
+    "feature_count": 50
+  },
+  "models": {
+    "random_forest": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "auc_roc": 1.0
+    },
+    "gradient_boosting": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "auc_roc": 1.0
+    },
+    "svm": {
+      "accuracy": 0.9955555555555555,
+      "precision": 0.9868421052631579,
+      "recall": 1.0,
+      "f1_score": 0.9933774834437086,
+      "auc_roc": 1.0
+    },
+    "neural_network": {
+      "accuracy": 0.9955555555555555,
+      "precision": 1.0,
+      "recall": 0.9866666666666667,
+      "f1_score": 0.9932885906040269,
+      "auc_roc": 0.9995555555555555
+    }
+  },
+  "performance": {
+    "baseline_cpu_percent": 24.6,
+    "baseline_memory_percent": 69.5,
+    "estimated_overhead_cpu": 2.5,
+    "estimated_overhead_memory_mb": 50,
+    "scan_interval_ms": 100
+  }
+}

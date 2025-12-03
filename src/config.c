@@ -71,7 +71,10 @@ int load_config(const char *config_file) {
             } else if (strcmp(key_start, "enable_logging") == 0) {
                 g_config.enable_logging = atoi(value_start);
             } else if (strcmp(key_start, "log_file") == 0) {
-                strncpy(g_config.log_file, value_start, sizeof(g_config.log_file) - 1);
+                size_t len = strlen(value_start);
+                if (len >= sizeof(g_config.log_file)) len = sizeof(g_config.log_file) - 1;
+                memcpy(g_config.log_file, value_start, len);
+                g_config.log_file[len] = '\0';
             } else if (strcmp(key_start, "hollowing_threshold_high") == 0) {
                 g_config.hollowing_threshold_high = atoi(value_start);
             } else if (strcmp(key_start, "hollowing_threshold_med") == 0) {
@@ -85,7 +88,10 @@ int load_config(const char *config_file) {
             } else if (strcmp(key_start, "xml_output") == 0) {
                 g_config.xml_output = atoi(value_start);
             } else if (strcmp(key_start, "output_file") == 0) {
-                strncpy(g_config.output_file, value_start, sizeof(g_config.output_file) - 1);
+                size_t len = strlen(value_start);
+                if (len >= sizeof(g_config.output_file)) len = sizeof(g_config.output_file) - 1;
+                memcpy(g_config.output_file, value_start, len);
+                g_config.output_file[len] = '\0';
             } else if (strcmp(key_start, "memory_chunk_size") == 0) {
                 g_config.memory_chunk_size = atoi(value_start);
             } else if (strcmp(key_start, "max_memory_regions") == 0) {

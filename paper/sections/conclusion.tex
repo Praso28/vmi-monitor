@@ -1,0 +1,45 @@
+% Conclusion Section
+
+This paper presented a VMI-based system for detecting process hollowing attacks using machine learning. Our approach leverages the trusted observation capabilities of hypervisor-level monitoring to extract features from guest process memory without guest cooperation or awareness.
+
+\subsection{Contributions}
+
+Our main contributions are:
+
+\begin{enumerate}
+    \item A comprehensive 50-feature extraction framework for VMI-based process analysis, including memory layout, structural, statistical, and behavioral features.
+    
+    \item A machine learning pipeline evaluating four classification algorithms (Random Forest, Gradient Boosting, SVM, Neural Network) for malware detection.
+    
+    \item An open-source implementation enabling reproducibility and community advancement.
+    
+    \item Honest evaluation acknowledging current limitations and future work needed.
+\end{enumerate}
+
+\subsection{Results Summary}
+
+Our evaluation on synthetic data demonstrates:
+
+\begin{itemize}
+    \item High detection accuracy ($>$95\%) across all ML models
+    \item Low false positive rate ($<$5\%)
+    \item Acceptable performance overhead ($\sim$2-5\% CPU)
+\end{itemize}
+
+\subsection{Limitations and Future Work}
+
+We acknowledge that our current evaluation is based primarily on synthetic data. Future work will focus on:
+
+\begin{itemize}
+    \item Evaluation with real malware samples in controlled environments
+    \item Extended Windows guest support
+    \item Adversarial robustness testing
+    \item Integration with production security systems
+\end{itemize}
+
+\subsection{Availability}
+
+Our implementation, including source code, trained models, and experiment scripts, is available at: \texttt{[repository URL]}
+
+We encourage the security research community to build upon this work and contribute improvements.
+

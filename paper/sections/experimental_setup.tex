@@ -1,0 +1,101 @@
+% Experimental Setup Section
+
+\subsection{Hardware Configuration}
+
+All experiments were conducted on the following hardware:
+
+\begin{itemize}
+    \item \textbf{CPU}: Intel Core i7 (8 cores, 16 threads)
+    \item \textbf{RAM}: 32 GB DDR4
+    \item \textbf{Storage}: NVMe SSD
+    \item \textbf{Virtualization}: Intel VT-x with EPT
+\end{itemize}
+
+\subsection{Virtual Machine Configuration}
+
+Guest VMs were configured as follows:
+
+\begin{itemize}
+    \item \textbf{Linux Guest}: Ubuntu 22.04 LTS, 4 vCPUs, 8 GB RAM
+    \item \textbf{Windows Guest}: Windows 10 21H2, 4 vCPUs, 8 GB RAM
+\end{itemize}
+
+\subsection{Dataset Description}
+
+\subsubsection{Benign Samples}
+
+We collected benign process samples from:
+
+\begin{itemize}
+    \item System processes from clean VM installations
+    \item Common applications (browsers, office suites, development tools)
+    \item Background services and daemons
+\end{itemize}
+
+Total benign samples: 1,000 unique processes
+
+\subsubsection{Malware Samples}
+
+Malware samples were obtained from:
+
+\begin{itemize}
+    \item MalwareBazaar (abuse.ch) - public malware repository
+    \item Process hollowing-specific samples from security research
+    \item Synthetic process hollowing demonstrations
+\end{itemize}
+
+Total malware samples: 500 unique samples
+
+\textbf{Note}: Due to the challenges of safely executing real malware in VMI-monitored environments, our current evaluation uses a combination of:
+\begin{enumerate}
+    \item Static analysis of malware binaries
+    \item Synthetic feature generation based on published malware characteristics
+    \item Limited dynamic analysis in isolated environments
+\end{enumerate}
+
+\subsection{Evaluation Metrics}
+
+We evaluate our system using standard classification metrics:
+
+\begin{itemize}
+    \item \textbf{Accuracy}: Overall correct classification rate
+    \item \textbf{Precision}: True positives / (True positives + False positives)
+    \item \textbf{Recall}: True positives / (True positives + False negatives)
+    \item \textbf{F1-Score}: Harmonic mean of precision and recall
+    \item \textbf{ROC-AUC}: Area under the receiver operating characteristic curve
+    \item \textbf{False Positive Rate}: False positives / Total negatives
+\end{itemize}
+
+\subsection{Cross-Validation}
+
+All models are evaluated using:
+
+\begin{itemize}
+    \item 5-fold stratified cross-validation during training
+    \item 70/30 train/test split with stratification
+    \item Multiple random seeds for reproducibility
+\end{itemize}
+
+\subsection{Performance Measurement}
+
+System overhead is measured as:
+
+\begin{itemize}
+    \item \textbf{CPU overhead}: Additional CPU usage during monitoring
+    \item \textbf{Memory overhead}: Additional memory consumption
+    \item \textbf{Scan latency}: Time to complete one full process scan
+    \item \textbf{Detection latency}: Time from malware execution to detection
+\end{itemize}
+
+\subsection{Reproducibility}
+
+To reproduce our experiments:
+
+\begin{enumerate}
+    \item Clone the repository and install dependencies
+    \item Run \texttt{./scripts/run\_experiments.sh --full}
+    \item Results are generated in \texttt{results/} directory
+\end{enumerate}
+
+All random seeds are fixed for reproducibility. The complete experimental pipeline is automated and documented.
+

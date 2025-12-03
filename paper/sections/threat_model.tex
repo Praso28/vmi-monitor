@@ -1,0 +1,44 @@
+% Threat Model Section
+
+\subsection{Attacker Capabilities}
+
+We consider an attacker with the following capabilities:
+
+\begin{itemize}
+    \item \textbf{User-level code execution}: The attacker can execute arbitrary code with user-level privileges on the target system.
+    \item \textbf{Process manipulation}: The attacker can create, modify, and terminate processes, including performing process hollowing attacks.
+    \item \textbf{Memory manipulation}: The attacker can allocate, modify, and execute code in process memory regions.
+    \item \textbf{Anti-analysis techniques}: The attacker may employ evasion techniques such as code obfuscation, packing, and timing-based detection of analysis environments.
+\end{itemize}
+
+\subsection{Attacker Limitations}
+
+We assume the attacker cannot:
+
+\begin{itemize}
+    \item \textbf{Compromise the hypervisor}: The hypervisor and VMI infrastructure are trusted and cannot be modified by the attacker.
+    \item \textbf{Escape the VM}: The attacker is confined to the guest virtual machine and cannot access the host system.
+    \item \textbf{Detect VMI monitoring}: Our external monitoring approach is designed to be transparent to the guest, though sophisticated attackers may attempt timing-based detection.
+\end{itemize}
+
+\subsection{Trust Assumptions}
+
+Our system relies on the following trust assumptions:
+
+\begin{enumerate}
+    \item The hypervisor (KVM/QEMU) is correctly implemented and not compromised.
+    \item The LibVMI library correctly interprets guest memory structures.
+    \item The guest kernel symbol information (System.map) is accurate and corresponds to the running kernel.
+    \item The ML models are trained on representative data and have not been poisoned.
+\end{enumerate}
+
+\subsection{Scope}
+
+This work focuses specifically on detecting process hollowing attacks in Linux and Windows guest VMs. While our feature extraction framework is extensible, we do not claim detection of:
+
+\begin{itemize}
+    \item Kernel-level rootkits (though our architecture could be extended)
+    \item Hardware-based attacks (e.g., Rowhammer, Spectre)
+    \item Attacks that do not involve process memory manipulation
+\end{itemize}
+

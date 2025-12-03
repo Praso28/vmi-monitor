@@ -103,11 +103,10 @@ int verify_process_integrity(vmi_instance_t vmi, process_info_t *proc) {
 // Analyze memory regions for suspicious patterns
 void analyze_memory_regions(vmi_instance_t vmi, process_info_t *proc) {
     printf("  Analyzing memory regions for PID %d (%s):\n", proc->pid, proc->name);
-    
+
     // Check for executable regions outside main image
     // This is a simplified check - real implementation would parse /proc/pid/maps equivalent
-    
-    addr_t current_addr = proc->base_addr;
+
     addr_t end_addr = proc->base_addr + proc->image_size;
     
     // Look for executable pages beyond the main image
@@ -224,7 +223,7 @@ void detect_process_hollowing(vmi_instance_t vmi) {
     
     addr_t list_head = 0, current_process = 0;
     char *procname = NULL;
-    vmi_pid_t pid = 0;
+    uint32_t pid = 0;
     status_t status;
     int process_count = 0;
     

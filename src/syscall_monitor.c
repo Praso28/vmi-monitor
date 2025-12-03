@@ -49,7 +49,7 @@ int verify_syscall_table_integrity(vmi_instance_t vmi, kernel_info_t *kinfo, sys
 
         // Check if syscall points to legitimate kernel text
         int is_hooked = 0;
-        const char* syscall_name = (i < sizeof(syscall_names)/sizeof(syscall_names[0])) ?
+        const char* syscall_name = ((size_t)i < sizeof(syscall_names)/sizeof(syscall_names[0])) ?
                                    syscall_names[i] : "unknown";
 
         if (syscall_addr < kinfo->kernel_text_start || syscall_addr > kinfo->kernel_text_end) {
