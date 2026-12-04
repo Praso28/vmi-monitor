@@ -20,3 +20,14 @@ Thumbs.db
 # VM disk images
 *.qcow2
 *.img
+# Logs and LaTeX build output
+*.log
+latex/*.aux
+latex/*.nav
+latex/*.out
+latex/*.snm
+latex/*.toc
+
+# Compiled test binaries
+tests/malware_simulator
+tests/advanced_malware_simulator

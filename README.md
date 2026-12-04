@@ -1,5 +1,9 @@
 # VMI Monitor - Virtual Machine Introspection Malware Detector
 
+![C](https://img.shields.io/badge/C-A8B9CC?logo=c&logoColor=black) ![LibVMI](https://img.shields.io/badge/LibVMI-introspection-informational) ![KVM](https://img.shields.io/badge/KVM%2FQEMU-hypervisor-orange)
+
+![Architecture](latex/architecture.png)
+
 A hypervisor-level malware detection system using LibVMI for real-time VM memory introspection.
 
 ## Quick Start
@@ -106,3 +110,7 @@ Test detection capabilities:
 ## Notes
 
 Requires kernel symbol configuration for full process enumeration. See LibVMI documentation for creating kernel profiles.
+
+## Slides
+
+The project presentation for Operating Systems (CS363) is in [`latex/main.pdf`](latex/main.pdf), with its source in [`latex/main.tex`](latex/main.tex).
