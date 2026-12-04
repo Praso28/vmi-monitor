@@ -1,33 +1,35 @@
-# Git repository for VMI project setup
-/build/
+# Build output
+/build*/
+/_site/
+/scenarios/
 *.o
-*.so
 *.a
-vmi_monitor
+*.so
 
-# IDE files
+# Snapshots and baselines generated locally
+*.snap
+*.baseline
+
+# Python
+__pycache__/
+
+# IDE and OS files
 .vscode/
 .idea/
-
-# System files
 .DS_Store
 Thumbs.db
-
-# Temporary files
 *.swp
 *~
 
 # VM disk images
 *.qcow2
 *.img
+*.iso
+
 # Logs and LaTeX build output
 *.log
-latex/*.aux
-latex/*.nav
-latex/*.out
-latex/*.snm
-latex/*.toc
-
-# Compiled test binaries
-tests/malware_simulator
-tests/advanced_malware_simulator
+docs/report/*.aux
+docs/report/*.nav
+docs/report/*.out
+docs/report/*.snm
+docs/report/*.toc

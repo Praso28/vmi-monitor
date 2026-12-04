@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vmi-monitor: rootkit checks from the hypervisor</title>
+  <meta name="description" content="vmi-monitor inspects a Linux VM's kernel memory from the host to find hooked system calls, hidden processes and disguised processes.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>vmi-monitor</h1>
+      <p class="lede">Finds rootkit tampering in a Linux virtual machine by reading its kernel memory from the host. Nothing runs inside the guest, so there is nothing in the guest for malware to disable.</p>
+      <p class="links">
+        <a href="https://github.com/Praso28/vmi-monitor">Source on GitHub</a>
+        <a href="https://github.com/Praso28/vmi-monitor#quick-start">Quick start</a>
+        <a href="#how">How the checks work</a>
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <aside class="notice" role="note">
+      <strong>What you are looking at.</strong>
+      Live introspection needs a KVM host and a running VM, which a web page cannot provide.
+      Every report below is the unedited output of the real <code>vmi-monitor</code> binary, run by CI
+      against <em>synthetic</em> guest memory snapshots built by <code>tools/mkscenario</code>.
+      They are not captures of real machines or real malware.
+      <span id="provenance"></span>
+    </aside>
+
+    <section class="demo" aria-label="Scenario reports">
+      <nav class="scenarios" aria-label="Scenarios">
+        <h2>Scenarios</h2>
+        <ul id="scenario-list"></ul>
+      </nav>
+
+      <article class="report" id="report" aria-live="polite">
+        <p class="loading">Loading reports…</p>
+      </article>
+    </section>
+
+    <section id="how" class="how">
+      <h2>How the checks work</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>System call table</h3>
+          <p>Each <code>sys_call_table</code> entry must point inside core kernel text (<code>_stext</code> to <code>_etext</code>). A module rootkit that overwrites an entry points it into module memory instead. An optional baseline from a known-good boot also catches redirection within kernel text.</p>
+        </div>
+        <div class="card">
+          <h3>Inline hooks</h3>
+          <p>The first instruction of every syscall handler is decoded. A <code>jmp</code> out of kernel text is the shape of a trampoline hook. A <code>call</code> out of text matches an ftrace trampoline, which tracers use legitimately, so it is reported at lower severity.</p>
+        </div>
+        <div class="card">
+          <h3>Hidden processes</h3>
+          <p>The process list is walked two independent ways: <code>init_task.tasks</code>, which <code>ps</code> and <code>/proc</code> use, and every parent's <code>children</code> list. On a healthy kernel they agree. Unlinking a task from the first list (DKOM) hides it from tools but usually not from the second.</p>
+        </div>
+        <div class="card">
+          <h3>Disguised processes</h3>
+          <p>A process's name (<code>comm</code>) is compared with the file it is running (<code>mm-&gt;exe_file</code>). A user process calling itself <code>kworker/…</code> is flagged; other mismatches are low-severity leads, since programs may rename themselves.</p>
+        </div>
+      </div>
+      <p class="fine">Before any check runs, vmi-monitor confirms that <code>init_task</code> is PID 0 named <code>swapper</code>. A profile that doesn't match the guest kernel (wrong System.map, offsets or KASLR slide) stops the scan with an error instead of producing garbage.</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>vmi-monitor is a defensive and educational tool. <a href="https://github.com/Praso28/vmi-monitor">github.com/Praso28/vmi-monitor</a></p>
+  </footer>
+
+  <template id="tpl-finding">
+    <li class="finding">
+      <span class="sev"></span>
+      <div>
+        <p class="ftitle"></p>
+        <p class="fdetail"></p>
+        <p class="fmeta"></p>
+      </div>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
