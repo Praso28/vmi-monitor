@@ -15,7 +15,8 @@ make
 # Run on target VM
 sudo ./build/vmi_monitor <vm_name> --all
 
-# Test with malware simulator
+# Build and run the malware simulator (inside the target VM)
+gcc -o tests/malware_simulator tests/malware_simulator.c
 ./tests/malware_simulator hollowing
 ```
 
