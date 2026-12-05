@@ -18,7 +18,9 @@ def main(argv):
     if len(argv) != 4:
         print(__doc__, file=sys.stderr)
         return 2
-    mon, mk, src, out = argv
+    # Absolute paths: the binaries are run from a temporary directory.
+    mon, mk = os.path.abspath(argv[0]), os.path.abspath(argv[1])
+    src, out = argv[2], argv[3]
     if os.path.exists(out):
         shutil.rmtree(out)
     shutil.copytree(src, out)

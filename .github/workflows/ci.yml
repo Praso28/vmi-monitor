@@ -32,6 +32,8 @@ jobs:
         run: cmake --build build -j
       - name: Test
         run: ctest --test-dir build --output-on-failure
+      - name: Build demo site (same command as the Pages workflow)
+        run: python3 -I tools/build_site.py build/vmi-monitor build/mkscenario site _site
 
   libvmi:
     name: LibVMI backend (KVM)
