@@ -1,41 +1,38 @@
-.PHONY: all build clean check setup run help
+# Convenience wrapper around CMake. `make help` lists targets.
+BUILD ?= build
+CMAKE_FLAGS ?=
+
+.PHONY: all build test sanitize scenarios site clean help
 
 all: build
 
 build:
-	@echo "Building VMI Monitor..."
-	@cd build && $(MAKE)
-	@echo "Build complete: build/vmi_monitor"
+	cmake -S . -B $(BUILD) -DCMAKE_BUILD_TYPE=Release $(CMAKE_FLAGS)
+	cmake --build $(BUILD) -j
+
+test: build
+	ctest --test-dir $(BUILD) --output-on-failure
+
+sanitize:
+	cmake -S . -B $(BUILD)-asan -DCMAKE_BUILD_TYPE=Debug -DVMIMON_SANITIZE=ON -DVMIMON_WERROR=ON $(CMAKE_FLAGS)
+	cmake --build $(BUILD)-asan -j
+	ctest --test-dir $(BUILD)-asan --output-on-failure
+
+scenarios: build
+	mkdir -p scenarios
+	$(BUILD)/mkscenario --all scenarios
+
+site: build
+	python3 -I tools/build_site.py $(BUILD)/vmi-monitor $(BUILD)/mkscenario site _site
+	@echo "Preview: python3 -m http.server -d _site 8000"
 
 clean:
-	@echo "Cleaning build files..."
-	@cd build && $(MAKE) clean
-	@rm -f build/vmi_monitor
-
-rebuild: clean build
-
-check:
-	@./check.sh
-
-setup:
-	@./setup_vm.sh
-
-run:
-	@./run.sh
+	rm -rf $(BUILD) $(BUILD)-asan scenarios _site
 
 help:
-	@echo "VMI Monitor - Makefile Commands"
-	@echo ""
-	@echo "  make build    - Build the VMI monitor"
-	@echo "  make clean    - Clean build files"
-	@echo "  make rebuild  - Clean and rebuild"
-	@echo "  make check    - Verify system dependencies"
-	@echo "  make setup    - Create a new VM"
-	@echo "  make run      - Run VMI monitor"
-	@echo "  make help     - Show this help"
-	@echo ""
-	@echo "Manual usage:"
-	@echo "  ./check.sh              - Check system requirements"
-	@echo "  ./setup_vm.sh [name]    - Setup VM"
-	@echo "  ./run.sh [name]         - Run VMI monitor on VM"
-	@echo "  ./build/vmi_monitor --help  - Show all options"
+	@echo "make build      configure and build (LibVMI backend if libvmi is installed)"
+	@echo "make test       build and run unit + end-to-end tests"
+	@echo "make sanitize   build and test with ASan/UBSan and -Werror"
+	@echo "make scenarios  write synthetic snapshots to ./scenarios"
+	@echo "make site       build the demo site into ./_site"
+	@echo "make clean      remove build output"

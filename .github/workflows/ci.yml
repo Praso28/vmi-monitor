@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: ${{ matrix.cc }} ${{ matrix.sanitize == 'ON' && '+ ASan/UBSan' || 'release' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        sanitize: ['ON', 'OFF']
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        env:
+          CC: ${{ matrix.cc }}
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=${{ matrix.sanitize == 'ON' && 'Debug' || 'Release' }}
+          -DVMIMON_WERROR=ON -DVMIMON_SANITIZE=${{ matrix.sanitize }}
+          -DVMIMON_WITH_LIBVMI=OFF
+      - name: Build
+        run: cmake --build build -j
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  libvmi:
+    name: LibVMI backend (KVM)
+    runs-on: ubuntu-24.04
+    env:
+      # Pinned LibVMI commit the backend is built and tested against.
+      LIBVMI_REF: ed407297cc3b9690bf2a572b30704e03301c57bf
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install LibVMI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake bison flex libglib2.0-dev libjson-c-dev libvirt-dev
+      - name: Build LibVMI
+        run: |
+          git init -q /tmp/libvmi && cd /tmp/libvmi
+          git fetch -q --depth 1 https://github.com/libvmi/libvmi "$LIBVMI_REF"
+          git checkout -q FETCH_HEAD
+          cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr/local \
+            -DENABLE_KVM=ON -DENABLE_KVM_LEGACY=ON -DENABLE_XEN=OFF -DENABLE_BAREFLANK=OFF \
+            -DBUILD_EXAMPLES=OFF -DENABLE_TESTING=OFF
+          cmake --build build -j
+          sudo cmake --install build
+          sudo ldconfig
+      - name: Build vmi-monitor with LibVMI
+        run: |
+          cmake -S . -B build -DVMIMON_WITH_LIBVMI=ON -DVMIMON_WERROR=ON
+          cmake --build build -j
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Live mode fails cleanly without a VM
+        run: |
+          build/mkscenario clean /tmp
+          set +e
+          build/vmi-monitor --domain no-such-vm --profile /tmp/clean.profile
+          code=$?
+          set -e
+          test "$code" -eq 2
